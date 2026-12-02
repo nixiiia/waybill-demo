@@ -1,0 +1,14 @@
+{
+  "demo": true, "source": "Учебный журнал", "identity": "training-journal-1",
+  "vehicle": "Учебный автомобиль", "plate": "ДЕМО-01", "driver": "Примеров Иван Учебный",
+  "private": [],
+  "days": [{
+    "date": "2025-07-07", "number": "1", "fuel_type": "АИ-95",
+    "odo_start": 1000, "odo_end": 1080, "fuel_start": 10, "filled": 20,
+    "fuel_end": 22, "norm_used": 8, "fuel_used": 8,
+    "routes": [
+      {"start": "Учебная база", "end": "Учебный склад", "km": 40},
+      {"start": "Учебный склад", "end": "Учебная база", "km": 40}
+    ]
+  }]
+}

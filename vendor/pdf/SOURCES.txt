@@ -1,0 +1,3 @@
+PDF.js 6.5.438, browser compatibility build, PDF image decoders and standard fonts
+https://registry.npmjs.org/pdfjs-dist/-/pdfjs-dist-6.5.438.tgz
+The license notices are alongside the distributed components.

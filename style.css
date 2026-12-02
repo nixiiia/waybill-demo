@@ -26,24 +26,24 @@ nav { flex-wrap:wrap; gap:4px 23px; }
 
 /* Рабочий лист. Подключать после базовой таблицы стилей приложения. */
 :root {
-  color-scheme: light;
-  --paper: #f5f4ef;
-  --sheet: #fffefa;
+  color-scheme: only light;
+  --paper: #fff;
+  --sheet: #fff;
   --field: #fff;
-  --ink: #1b2c24;
-  --muted: #54635a;
-  --edge: #d7dcd3;
-  --field-edge: #87958a;
+  --ink: #242424;
+  --muted: #595959;
+  --edge: #dedede;
+  --field-edge: #888;
   --green: #245c43;
   --on-green: #fff;
   --green-hover: #194733;
-  --light: #edf3eb;
+  --light: #f5f5f5;
   --focus: #1d6c9a;
   --warm: #fcf1d7;
   --on-warm: #654720;
-  --mast: #1d382b;
-  --mast-text: #f7faf4;
-  --mark: #d9e7bc;
+  --mast: var(--paper);
+  --mast-text: var(--ink);
+  --mark: var(--green);
   --off: #e7e9e3;
   --on-off: #58625a;
   --menu-shadow: 0 8px 26px rgb(22 46 32 / .13);
@@ -57,25 +57,15 @@ nav { flex-wrap:wrap; gap:4px 23px; }
   background: var(--paper);
   color: var(--ink);
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-    --paper:#171d19; --sheet:#202922; --field:#1b231e;
-    --ink:#f1f3ea; --muted:#b9c5b9; --edge:#414f44; --field-edge:#758579;
-    --green:#b0d8b8; --on-green:#152c1c; --green-hover:#c6e5cb;
-    --light:#293a2d; --focus:#96cefa; --warm:#44371e; --on-warm:#f1d99f;
-    --off:#344036; --on-off:#b2bdb2; --menu-shadow:0 10px 24px rgb(0 0 0 / .32);
-  }
-}
 body { background:var(--paper); color:var(--ink); }
-header { background:var(--mast); color:var(--mast-text); }
+header { background:var(--mast); color:var(--mast-text); border-bottom:1px solid var(--edge); }
 .top, main, main.app-shell {
   max-width:var(--column); width:100%; margin-inline:auto;
   padding-inline:clamp(var(--s4),4vw,var(--s8));
 }
 .top { min-height:52px; height:auto; gap:var(--s4); justify-content:space-between; }
 .top .brand { gap:var(--s2); color:var(--mast-text); font-size:.88rem; font-weight:700; letter-spacing:.065em; white-space:nowrap; }
-.brand .mark { width:27px; height:27px; border-radius:7px; background:var(--mark); color:var(--mast); font:700 1.15rem/1 var(--display); }
+.brand .mark { width:27px; height:27px; border-radius:7px; background:var(--mark); color:var(--on-green); font:700 1.15rem/1 var(--display); }
 .brand .product { color:var(--mast-text); border-color:#64766a; margin-left:var(--s1); padding-left:var(--s3); font-size:.89rem; letter-spacing:0; }
 .top .local { color:var(--mast-text); }
 .top .local i { background:var(--mark); }
@@ -150,7 +140,7 @@ button:focus-visible,summary:focus-visible,a:focus-visible,input:focus-visible,s
 .drop:focus-within,.action:focus-within { outline:3px solid var(--focus); outline-offset:3px; }
 .drop {
   min-height:clamp(84px,9vw,108px); justify-content:flex-start; gap:var(--s4);
-  padding:var(--s4) clamp(var(--s4),3vw,var(--s8)); background:var(--light); color:var(--ink);
+  padding:var(--s4) clamp(var(--s4),3vw,var(--s8)); background:var(--field); color:var(--ink);
   border:1px dashed var(--field-edge); border-radius:var(--corner); text-align:start;
 }
 .drop .up { flex:0 0 38px; width:38px; height:38px; color:var(--on-green); background:var(--green); border:0; border-radius:50%; font-size:1.35rem; }
@@ -188,7 +178,7 @@ details[open] > summary { margin:0 0 var(--s3); }
 .route-picker { align-items:center; }
 .leg { margin-top:var(--s3); gap:var(--s2); }
 #routeOffers {
-  background:var(--light); color:var(--ink); border:1px solid var(--edge); border-radius:var(--corner);
+  background:var(--sheet); color:var(--ink); border:1px solid var(--edge); border-radius:var(--corner);
   padding:var(--s4); margin:var(--s2) 0 var(--s4);
 }
 #routeOffers .choice,.choice { border-color:var(--edge); }

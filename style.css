@@ -51,8 +51,8 @@ nav { flex-wrap:wrap; gap:4px 23px; }
   --s5: 20px; --s6: 24px; --s8: 32px; --s10: 40px;
   --corner: 9px; --panel-corner: 15px; --touch: 44px;
   --column: 59rem;
-  --body: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
-  --display: Georgia, "Times New Roman", serif;
+  --body: system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+  --numbers: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   font: 16px/1.5 var(--body);
   background: var(--paper);
   color: var(--ink);
@@ -65,7 +65,7 @@ header { background:var(--mast); color:var(--mast-text); border-bottom:1px solid
 }
 .top { min-height:52px; height:auto; gap:var(--s4); justify-content:space-between; }
 .top .brand { gap:var(--s2); color:var(--mast-text); font-size:.88rem; font-weight:700; letter-spacing:.065em; white-space:nowrap; }
-.brand .mark { width:27px; height:27px; border-radius:7px; background:var(--mark); color:var(--on-green); font:700 1.15rem/1 var(--display); }
+.brand .mark { width:27px; height:27px; border-radius:7px; background:var(--mark); color:var(--on-green); font:700 1.05rem/1 var(--body); letter-spacing:0; }
 .brand .product { color:var(--mast-text); border-color:#64766a; margin-left:var(--s1); padding-left:var(--s3); font-size:.89rem; letter-spacing:0; }
 .top .local { color:var(--mast-text); }
 .top .local i { background:var(--mark); }
@@ -74,7 +74,7 @@ header { background:var(--mast); color:var(--mast-text); border-bottom:1px solid
   margin:clamp(var(--s6),4vw,var(--s10)) 0 var(--s5);
   display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:var(--s4);
 }
-h1 { font:normal clamp(2.15rem,4.2vw,3.35rem)/1.07 var(--display); letter-spacing:-.043em; color:var(--ink); }
+h1 { font:600 clamp(2rem,4vw,2.875rem)/1.15 var(--body); letter-spacing:-.02em; color:var(--ink); }
 h2 { color:var(--ink); font-size:clamp(1.13rem,2.4vw,1.35rem); line-height:1.28; letter-spacing:-.028em; font-weight:650; }
 h3 { color:var(--ink); font-size:1rem; line-height:1.35; letter-spacing:-.008em; margin:var(--s5) 0 var(--s2); }
 .heading p,.workspace-heading p { max-width:64ch; color:var(--muted); line-height:1.45; }
@@ -186,7 +186,8 @@ details[open] > summary { margin:0 0 var(--s3); }
 .metric { background:transparent; border:0; border-inline-start:1px solid var(--edge); padding:0 0 0 var(--s3); min-width:0; }
 .metric:first-child { border:0; padding-inline-start:0; }
 .metric small { font-size:.81rem; }
-.metric b { font-size:clamp(1.24rem,2.9vw,1.75rem); line-height:1.35; letter-spacing:-.03em; overflow-wrap:anywhere; }
+.metric b,.num { font-family:var(--numbers); font-variant-numeric:tabular-nums; }
+.metric b { font-size:clamp(1.2rem,2.6vw,1.6rem); line-height:1.35; letter-spacing:normal; overflow-wrap:anywhere; }
 .warn,#status.error { background:var(--warm); color:var(--on-warm); border-radius:var(--corner); }
 .success,#status.busy { background:var(--light); color:var(--green); border-radius:var(--corner); }
 .table-scroll { overflow-x:auto; overscroll-behavior-x:contain; }

@@ -3,7 +3,7 @@ let sequence=0;
 const pending=new Map();
 function engine(route,data,transfer=[]){
   if(!worker){
-    worker=new Worker(new URL("./engine-worker.js",import.meta.url));
+    worker=new Worker(new URL("./engine-worker.js?v=8c86a9e5fa8e",import.meta.url));
     worker.onmessage=({data:{id,value,error}})=>{
       const task=pending.get(id);
       if(!task)return;
@@ -32,7 +32,7 @@ async function digest(blob){
 }
 async function readFile(file,onProgress){
   if(!file.size||file.size>25*1024*1024)throw Error("Загрузите файл размером до 25 МБ.");
-  const {recognizeFile}=await import("./recognition.js");
+  const {recognizeFile}=await import("./recognition.js?v=54d61edf0eca");
   const [rows,fileId]=await Promise.all([recognizeFile(file,onProgress),digest(file)]);
   return rows.map((r,index)=>({...r,key:r.key||fileId+":"+index,fileId,part:index,enabled:true,source:r.source||file.name}));
 }

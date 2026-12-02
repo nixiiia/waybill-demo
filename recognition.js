@@ -151,6 +151,23 @@ function crop(source,x,width) {
   return canvas;
 }
 
+function quarterTurn(source, direction) {
+  const canvas=surface(source.height,source.width);
+  const ctx=canvas.getContext("2d");
+  if(direction===1)ctx.setTransform(0,1,-1,0,source.height,0);
+  else ctx.setTransform(0,-1,1,0,0,source.width);
+  ctx.drawImage(source,0,0);
+  return canvas;
+}
+
+function consistentReading(partial, complete) {
+  // Upside-down digits can look like a different clock time even in otherwise unreadable text.
+  const keys=["date","fuel","liters","total"];
+  if(keys.some(k=>partial[k]))keys.push("time");
+  const agrees=keys.every(k=>!partial[k] || partial[k]===complete[k]);
+  return agrees && !(partial.key.startsWith("fiscal:") && complete.key.startsWith("fiscal:") && partial.key!==complete.key);
+}
+
 export async function recognizeFile(file,onProgress=()=>{}) {
   if(!file?.size || file.size>limit)throw Error("Выберите непустой файл размером до 25 МБ.");
   const pdf=file.type==="application/pdf" || /\.pdf$/iu.test(file.name);
@@ -187,6 +204,33 @@ export async function recognizeFile(file,onProgress=()=>{}) {
     }
     return splitPurchases((await worker.recognize(canvas)).data.text);
   }
+
+  async function scanPhoto(canvas) {
+    const initial=await scan(canvas);
+    const first=initial.map(text=>fields(text,true));
+    if(first.length!==1 || !first[0].review || first[0].issue)return initial;
+    const readings=[first];
+    let best=null;
+    for(const direction of [1,-1]){
+      label="Проверяем поворот фотографии";
+      const rotated=quarterTurn(canvas,direction);
+      let texts;
+      try{texts=await scan(rotated);}finally{rotated.width=rotated.height=1;}
+      const rows=texts.map(text=>fields(text,true));
+      // Never use a different orientation to clear a detected refund or an inconsistent amount.
+      if(rows.some(r=>r.issue))return rows.length===1 ? texts : initial;
+      readings.push(rows);
+      if(rows.length && rows.every(r=>!r.review))best={texts,rows};
+    }
+    if(!best)return initial;
+    // Choose a whole reading, never splice fields or concatenate receipts from different angles.
+    if(new Set(best.rows.map(r=>r.key)).size!==best.rows.length)return initial;
+    const consistent=readings.every(rows=>{
+      if(rows.length===1 && rows[0].review)return best.rows.some(r=>consistentReading(rows[0],r));
+      return rows.length===best.rows.length && rows.every((r,i)=>consistentReading(r,best.rows[i]));
+    });
+    return consistent ? best.texts : initial;
+  }
   try {
     if(pdf){
       onProgress("Читаем PDF…");
@@ -216,7 +260,7 @@ export async function recognizeFile(file,onProgress=()=>{}) {
     }else{
       label="Распознаём изображение";
       const canvas=await loadPhoto(file);
-      for(const s of await scan(canvas))add(s,file.name+" · OCR",true);
+      for(const s of await scanPhoto(canvas))add(s,file.name+" · OCR",true);
       canvas.width=canvas.height=1;
     }
     return results;

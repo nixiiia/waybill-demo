@@ -19,7 +19,7 @@ function save() {
   catch { status("Браузер не смог сохранить черновик. Оставьте страницу открытой до выгрузки.", "error"); }
 }
 async function request(path, data, filename) {
-  const site=await import("./browser-api.js");
+  const site=await import("./browser-api.js?v=bd8b6f89d1ca");
   return site.request(path,data,filename,message=>status(message,"busy"));
 }
 function run(message, operation) {
@@ -93,11 +93,19 @@ function drawJournal(){
   $("days").innerHTML=tripTable(j.days||[]);
   $("patterns").innerHTML=(j.patterns||[]).map(p=>`<div class="line choice"><div>${esc(routeText(p.routes))}<br><small>${p.dates.map(localDate).join(", ")}</small></div><b>${human(p.km,"км")}</b></div>`).join("")||'<p class="sub">Загрузите журнал поездок.</p>';
 }
+function routeGapText(match, subject="Ближайший маршрут"){
+  if(match.nearestKm==null)return "В истории машины пока нет маршрутов для сравнения.";
+  const direction=match.differenceKm<0?"меньше":"больше";
+  return `${subject} — ${human(match.nearestKm,"км")}. Это на ${human(Math.abs(match.differenceKm),"км")} ${direction} оценки. Допуск подбора ±${match.percent}%.`;
+}
 function report(data) {
   const values=[["По чекам",human(data.purchased,"л")],["Расход по балансу",human(data.used,"л")],
     [data.used==null?"Оценка по заправке":"Оценка по расходу",human(data.estimate,"км")],
     ["По поездкам",human(data.km,"км")]];
   const notes=[...data.warnings];
+  if(data.routeMatch && !data.suggestions?.length){
+    notes.push(`Для оставшихся ${human(data.suggestion_target,"км")} подходящего сочетания поездок в журнале нет. ${routeGapText(data.routeMatch,"Ближайшее сочетание поездок")}`);
+  }
   if(data.count && !state.norm)notes.push("Для подбора маршрутов по топливу укажите норму машины.");
   if(data.used==null && data.count && state.norm)notes.push("Оценка предполагает, что весь объём выбранных покупок израсходован. Уточнить её можно по остаткам в баке.");
   const suggestions=(data.suggestions||[]).map((s,idx)=>`<div class="choice" data-choice="${idx}"><b>Вариант ${idx+1} · ${human(s.km,"км")}</b> <small>отклонение ${s.delta>0?"+":""}${human(s.delta,"км")}</small><ol>${s.patterns.map(p=>`<li>${esc(routeText(p.routes))} · ${human(p.km,"км")} <label>Дата поездки <input type="date" min="${state.start}" max="${state.end}" value="${state.start===state.end?state.start:""}"></label></li>`).join("")}</ol><button class="secondary confirm">Подтвердить выполненные поездки</button></div>`).join("");

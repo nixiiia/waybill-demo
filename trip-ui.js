@@ -102,9 +102,14 @@ async function calculateDaily(){
     tripResult=res;
     const {day,defaults}=res;
     const offers=res.routeOffers||[], box=$("routeOffers");
-    if(offers.length){
-      box.innerHTML=`<strong>По чеку и норме — около ${human(res.routeTarget,"км")}</strong><p class="sub">Из журнала подобраны ближайшие маршруты. Выберите тот, по которому действительно ездили.</p>`+
-        offers.map((p,i)=>`<div class="line choice"><span>${esc(routeText(p.routes))} · <b>${human(p.km,"км")}</b></span><button class="secondary" data-offer="${i}">Выбрать маршрут</button></div>`).join("");
+    if(res.routeMatch){
+      const estimate=`Оценка по чеку и норме — ${human(res.routeTarget,"км")}.`;
+      if(offers.length){
+        box.innerHTML=`<strong>${estimate}</strong><p class="sub">Маршруты в пределах ±${res.routeMatch.percent}%. Выберите фактически пройденный.</p>`+
+          offers.map((p,i)=>`<div class="line choice"><span>${esc(routeText(p.routes))} · <b>${human(p.km,"км")}</b></span><button class="secondary" data-offer="${i}">Выбрать маршрут</button></div>`).join("");
+      }else{
+        box.innerHTML=`<strong>Подходящего маршрута в журнале нет.</strong><p class="sub">${estimate} ${esc(routeGapText(res.routeMatch))}</p><p class="sub">Выберите фактический маршрут из списка ниже или добавьте свой участок.</p>`;
+      }
       box.hidden=false;
     }
     for(const [id,k] of [["tripOpening","opening"],["tripOdo","odometer"],["tripSummer","summer"],["tripWinter","winter"]])

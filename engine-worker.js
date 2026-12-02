@@ -9,7 +9,7 @@ async function initialize(){
     if(!res.ok)throw Error("Не удалось загрузить файлы приложения.");
     return new Uint8Array(await res.arrayBuffer());
   };
-  const [code,book,act]=await Promise.all(["./engine.zip","./templates/template.xlsx","./templates/act-template.docx"].map(file));
+  const [code,book,act]=await Promise.all(["./engine.zip?v=d45afc2128ce","./templates/template.xlsx","./templates/act-template.docx"].map(file));
   py.FS.mkdir("/app");
   py.unpackArchive(code,"zip",{extractDir:"/app"});
   py.FS.writeFile("/app/template.xlsx",book);py.FS.writeFile("/app/act-template.docx",act);

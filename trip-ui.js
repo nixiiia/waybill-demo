@@ -8,7 +8,7 @@ if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js").catc
 let books={}, bookVersion=null;
 try{bookVersion=localStorage.getItem(bookKey);books=JSON.parse(bookVersion||"{}")||{};}catch{}
 let tripSequence=0, tripResult=null, partyProfile="", partyDefaults={}, actSequence=0;
-const partyLabels={driverName:"Сотрудник, ФИО",driverRole:"Должность сотрудника",representative:"Представитель, ФИО в родительном падеже",representativeRole:"Должность представителя в родительном падеже",representativeTitle:"Должность в строке подписи",representativeSign:"Фамилия и инициалы для подписи"};
+const partyLabels={driverName:"ФИО сотрудника",driverRole:"Должность сотрудника",representative:"ФИО представителя в родительном падеже",representativeRole:"Должность представителя (например, директора)",representativeTitle:"Должность для подписи",representativeSign:"Фамилия и инициалы для подписи"};
 const receiptId=r=>r.key||(r.fileId?r.fileId+":"+(r.part??0):"");
 const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");};
 function profile(){
@@ -79,36 +79,72 @@ function dailyPayload(){
   return {...d,journal:state.journal||{},savedDays:b.days,acts:b.acts,...carRates(),receipts:activeRows()};
 }
 function metric(label,value){return `<div class="metric"><small>${esc(label)}</small><b>${esc(value)}</b></div>`;}
+function tripStarted(){
+  const d=state.tripDraft;
+  return Boolean(state.startWithoutReceipt || state.receipts.length || d?.routes?.length || d?.auto===false);
+}
+function syncJourneyVisibility(){
+  const started=tripStarted(), d=state.tripDraft, routes=d?.routes||[];
+  $("startActions").hidden=activeTab!=="trip" || started;
+  $("tryDemo").hidden=Boolean(state.journal?.identity || state.journal?.days?.length);
+  $("introCopy").hidden=activeTab!=="trip" || started;
+  $("journeyCard").hidden=!started;
+  $("resultCard").hidden=!started;
+  $("journalPrompt").hidden=Boolean(state.journal?.identity || state.journal?.days?.length);
+  $("routeSummary").textContent=routes.every(r=>r.start && r.end) && routes.length?routeText(routes):"";
+  $("routeEditorTitle").textContent=routes.length?"Изменить маршрут":"Выбрать или ввести маршрут";
+  $("routeChoice").hidden=!$("routeChoice").options.length || $("routeChoice").options.length===1;
+  $("routeAdd").hidden=$("routeChoice").hidden;
+  $("exitDemo").hidden=!state.journal?.demo;
+}
+let lastSetup="",lastRoute="";
 function renderDailyForm(){
   const d=state.tripDraft, b=book(), j=combinedJournal();
   const ids={tripDate:"date",tripNumber:"number",tripFuel:"fuelType",tripOpening:"opening",tripOdo:"odometer",tripPersonal:"personalKm"};
   for(const [id,k] of Object.entries(ids))$(id).value=d[k]??"";
   $("tripSummer").value=carRates().summer;$("tripWinter").value=carRates().winter;
-  $("routeChoice").innerHTML='<option value="">Выберите привычный маршрут</option>'+j.patterns.map((p,i)=>`<option value="${i}">${esc(routeText(p.routes))} · ${human(p.km,"км")}</option>`).join("");
+  $("routeChoice").innerHTML='<option value="">Маршрут из журнала</option>'+j.patterns.map((p,i)=>`<option value="${i}">${esc(routeText(p.routes))} · ${human(p.km,"км")}</option>`).join("");
   $("routeRows").innerHTML=d.routes.map((r,i)=>`<div class="leg" data-index="${i}"><label>Откуда<input maxlength="250" data-leg="start" value="${esc(r.start)}"></label><label>Куда<input maxlength="250" data-leg="end" value="${esc(r.end)}"></label><label>Км<input type="number" step=".1" min=".1" data-leg="km" value="${esc(r.km)}"></label><button class="link remove-leg" aria-label="Убрать участок ${i+1}">Убрать</button></div>`).join("");
   receiptRows();
   const saved=b.days.find(t=>t.date===d.date);
   $("useNewRate").hidden=!saved||d.useSavedRate===false;
-  $("tripRecord").textContent=saved?(saved.needsReview?"Нужна повторная сверка":"Сохранённый лист"):state.journal?.days?.some(t=>t.date===d.date)?"По записи из журнала":"Новый лист";
+  $("tripRecord").textContent=saved?(saved.needsReview?"Проверьте расчёт":"Сохранённый лист"):state.journal?.days?.some(t=>t.date===d.date)?"Из журнала":"Новый лист";
   $("savedPanel").hidden=!b.days.length;
   $("tripSaved").innerHTML=b.days.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(t=>`<div class="line choice"><span>${localDate(t.date)} · ${human(t.km,"км")}${t.needsReview?" · нужна повторная сверка":""}</span><button class="link" data-day="${esc(t.date)}">Открыть</button></div>`).join("");
+  syncJourneyVisibility();
 }
 async function calculateDaily(){
   const seq=++tripSequence;tripResult=null;$("tripExcel").disabled=true;
   $("routeOffers").hidden=true;
+  if(!tripStarted()){
+    $("tripReport").textContent="";
+    lastSetup="";lastRoute="";
+    $("routeEditor").open=false;$("vehicleInputs").open=false;$("seasonInputs").open=false;
+    return;
+  }
   try{
     const res=await request("/api/trip",dailyPayload());
     if(seq!==tripSequence)return;
     tripResult=res;
     const {day,defaults}=res;
     const offers=res.routeOffers||[], box=$("routeOffers");
+    const context=profile()+day.date, d=state.tripDraft;
+    if(lastSetup!==context){
+      $("vehicleInputs").open=day.fuel_start==null || day.odo_start==null || day.rate==null;
+      $("seasonInputs").open=day.rate==null;lastSetup=context;
+    }
+    const routeState=context+(d.routes.length?"chosen":offers.length?"suggested":"manual");
+    if(lastRoute!==routeState){
+      $("routeEditor").open=!d.routes.length && !offers.length || d.routes.some(r=>!r.start || !r.end);
+      lastRoute=routeState;
+    }
     if(res.routeMatch){
-      const estimate=`Оценка по чеку и норме — ${human(res.routeTarget,"км")}.`;
+      const estimate=`Оценка пробега по топливу — ${human(res.routeTarget,"км")}.`;
       if(offers.length){
-        box.innerHTML=`<strong>${estimate}</strong><p class="sub">Маршруты в пределах ±${res.routeMatch.percent}%. Выберите фактически пройденный.</p>`+
+        box.innerHTML=`<strong>${estimate}</strong><p class="sub">Разница с оценкой — до ${res.routeMatch.percent}%. Выберите маршрут, по которому ездили.</p>`+
           offers.map((p,i)=>`<div class="line choice"><span>${esc(routeText(p.routes))} · <b>${human(p.km,"км")}</b></span><button class="secondary" data-offer="${i}">Выбрать маршрут</button></div>`).join("");
       }else{
-        box.innerHTML=`<strong>Подходящего маршрута в журнале нет.</strong><p class="sub">${estimate} ${esc(routeGapText(res.routeMatch))}</p><p class="sub">Выберите фактический маршрут из списка ниже или добавьте свой участок.</p>`;
+        box.innerHTML=`<strong>Подходящего маршрута в журнале нет.</strong><p class="sub">${estimate} ${esc(routeGapText(res.routeMatch))}</p><p class="sub">Выберите маршрут вручную или введите адреса и километры.</p>`;
       }
       box.hidden=false;
     }
@@ -118,8 +154,9 @@ async function calculateDaily(){
     $("odoSource").textContent=state.tripDraft.odometer!==""?"Ручной ввод":defaults.odometerSource;
     $("rateSource").textContent=[day.season,day.rate==null?"":human(day.rate,"л/100 км"),day.rate_source].filter(Boolean).join(" · ");
     $("tripFuel").placeholder=day.fuel_type||"Например, АИ-95";
-    const values=[["По маршруту",human(day.km,"км")],["Заправлено",human(day.filled,"л")],["Расход по норме",human(day.norm_used,"л")],["Остаток при возвращении",human(day.fuel_end,"л")]];
-    $("tripReport").innerHTML=`<div class="metrics">${values.map(v=>metric(...v)).join("")}</div><p class="sub spaced">Одометр: ${human(day.odo_start,"км")} → ${human(day.odo_end,"км")}. Остаток при выезде: ${human(day.fuel_start,"л")}.</p>${[...res.errors,...res.warnings].map(w=>`<div class="warn">${esc(w)}</div>`).join("")}`;
+    const balanceLabel=day.km>0?"Остаток после поездки":"Топливо до вычета расхода";
+    const values=[["Пробег",human(day.km,"км")],["Заправлено",human(day.filled,"л")],["Расход по норме",human(day.norm_used,"л")],[balanceLabel,human(day.fuel_end,"л")]];
+    $("tripReport").innerHTML=`<div class="metrics">${values.map(v=>metric(...v)).join("")}</div><p class="sub spaced">Одометр ${human(day.odo_start,"км")} → ${human(day.odo_end,"км")} · При выезде ${human(day.fuel_start,"л")}</p>${[...res.errors,...res.warnings].map(w=>`<div class="warn">${esc(w)}</div>`).join("")}`;
     $("tripExcel").disabled=!res.ready;
   }catch(e){if(seq===tripSequence)$("tripReport").textContent=e.message;}
 }
@@ -132,7 +169,7 @@ async function syncWorkbench(){
 }
 function touchDaily(redraw=false){
   state.tripDraft.auto=false;
-  if(redraw)renderDailyForm();
+  if(redraw)renderDailyForm();else syncJourneyVisibility();
   save();calculateDaily();
 }
 $("tripDate").onchange=e=>{if(!e.target.value)return;changeTripDraft(e.target.value);touchDaily(true);};
@@ -163,7 +200,7 @@ function download(blob,name){
 function reviseLater(date){
   for(const day of book().days)if(day.date>date)day.needsReview=true;
 }
-$("tripExcel").onclick=()=>run("Проверяем дневной лист и готовим Excel…",async()=>{
+$("tripExcel").onclick=()=>run("Готовим путевой лист…",async()=>{
   const p=dailyPayload(), res=await request("/api/trip",p);
   if(!res.ready)throw Error(res.errors.join(" "));
   const blob=await request("/api/trip-excel",p),b=book(),day=res.day;
@@ -178,7 +215,7 @@ $("tripExcel").onclick=()=>run("Проверяем дневной лист и г
   if(chainChanged)reviseLater(day.date);
   state.tripDraft.useSavedRate=true;
   await storeBook();download(blob,`Путевой лист ${day.date}.xlsx`);
-  await refresh();return "Путевой лист сохранён. Excel готов к скачиванию.";
+  await refresh();return "Путевой лист сохранён. Скачивается файл Excel.";
 });
 
 function nextActNumber(){
@@ -234,5 +271,5 @@ $("actDownload").onclick=()=>run("Заполняем акт…",async()=>{
   if(!same||same.km!==item.km||same.start!==item.start||same.end!==item.end)reviseLater(old&&old.end<d.end?old.end:d.end);
   await storeBook();d.original={start:item.start,end:item.end,number:item.number};
   download(blob,`Акт №${d.number.replace(/[\\/]/g,"-")} от ${d.start}.docx`);
-  await refresh();return "Акт сохранён. Документ Word готов к скачиванию.";
+  await refresh();return "Акт сохранён. Скачивается файл Word.";
 });

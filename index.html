@@ -1,47 +1,126 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#102f29"><title>Путевые листы · АКРУС</title><link rel="icon" href="./icon-192.png"><link rel="apple-touch-icon" href="./icon-192.png"><link rel="manifest" href="./manifest.webmanifest"><link rel="stylesheet" href="./style.css"><script src="./app.js?v=24f6a9d756b9" defer></script><script src="./trip-ui.js?v=2020f946b5ca" defer></script></head>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1d382b"><title>Путевые листы · АКРУС</title>
+  <link rel="icon" href="./icon-192.png"><link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="manifest" href="./manifest.webmanifest"><link rel="stylesheet" href="./style.css?v=0e9d954527eb">
+  <script src="./app.js?v=44a503003314" defer></script><script src="./trip-ui.js?v=3790ead2b913" defer></script>
+</head>
 <body>
-<header><div class="top"><div class="brand"><span class="mark" aria-hidden="true">А</span> АКРУС <span class="product">Путевые листы</span></div><div class="local"><button class="install" id="install" hidden>Установить</button><i></i> В браузере</div></div></header>
-<main>
-<div class="heading"><div><h1>Путевые листы</h1><p id="vehicle">Готовим журнал на этом устройстве…</p></div><div class="actionbar"><button id="new" class="link">Начать заново</button><button id="demo" class="secondary" disabled>Открыть учебный пример</button></div></div>
-<nav aria-label="Разделы"><button id="tabTrip" class="tab active" aria-pressed="true">Путевой лист</button><button id="tabActs" class="tab" aria-pressed="false">Акты</button><button id="tabReview" class="tab" aria-pressed="false">Сверка топлива</button><button id="tabJournal" class="tab" aria-pressed="false">Журнал и маршруты</button></nav>
-<p class="sub browser-data">Чеки и журнал обрабатываются на этом устройстве. Черновики сохраняются в этом браузере.</p>
-<div id="status" role="status" aria-live="polite"></div>
-<aside id="demoGuide" class="demo-guide" hidden><div><strong>Попробуйте новый чек</strong><p>За 7 июля уже есть путевой лист. Загрузите изображение чека за 8 июля и посмотрите, какой маршрут предложит приложение.</p></div><button id="demoReceipt" class="secondary">Загрузить учебный чек</button></aside>
-<article class="card" id="receiptPanel">
-<div class="section-title"><h2>Топливные чеки</h2><button class="link" id="manual">Добавить вручную</button></div>
-<label class="drop" id="drop"><span class="up" aria-hidden="true">↑</span><span><strong>Выберите или перетащите чеки</strong><small>PDF, JPG или PNG · до 25 МБ на файл</small></span><input id="files" type="file" accept=".pdf,.jpg,.jpeg,.png" multiple></label>
-<p class="sub spaced" id="sampleLinks" hidden>Учебная покупка за 8 июля · <a href="./demo/next/receipt.pdf" download="Учебный чек за 8 июля.pdf">Чек в PDF</a> · <a href="./demo/next-receipt.png" download="Учебный чек за 8 июля.png">Изображение</a></p>
-<p id="receiptScope" class="sub spaced" hidden></p><div id="receipts"></div>
-</article>
-<section id="trip">
-<article class="card"><div class="section-title"><h2>Поездка</h2><span class="sub" id="tripRecord"></span></div>
-<div class="fields"><label>Дата поездки<input type="date" id="tripDate"></label><label>Номер листа<input id="tripNumber" maxlength="40"></label><label>Топливо<input id="tripFuel" maxlength="40" placeholder="Например, АИ-95"></label></div>
-<h3>Маршрут</h3><div id="routeOffers" hidden></div><div class="route-picker"><select id="routeChoice" aria-label="Привычный маршрут"></select><button id="routeAdd" class="secondary">Добавить в лист</button><button id="routeManual" class="link">Свой участок</button></div>
-<div id="routeRows"></div>
-</article>
-<article class="card"><div class="section-title"><h2>Топливо и одометр</h2><span class="sub" id="rateSource"></span></div>
-<div class="fields"><label>Остаток при выезде, л<input type="number" min="0" step=".01" id="tripOpening"><small id="openingSource"></small></label><label>Одометр при выезде, км<input type="number" min="0" step=".1" id="tripOdo"><small id="odoSource"></small></label><label>Личный пробег после прошлого листа, км<input type="number" min="0" step=".1" id="tripPersonal" placeholder="Если был"><small>Или задайте показание при выезде</small></label></div>
-<details><summary>Сезонные нормы автомобиля</summary><div class="fields"><label>С 1 апреля, л/100 км<input type="number" id="tripSummer" min=".01" step=".01"></label><label>С 1 ноября, л/100 км<input type="number" id="tripWinter" min=".01" step=".01"></label></div><p class="sub">Рабочие значения по каждой машине предоставляет бухгалтерия.</p><button class="link" id="useNewRate" hidden>Применить текущую норму к сохранённому листу</button></details>
-</article>
-<article class="card"><div class="section-title"><h2>Расчёт за день</h2><button id="tripExcel" class="primary" disabled>Сохранить и скачать Excel</button></div><div id="tripReport" aria-live="polite"></div></article>
-<article class="card" id="savedPanel" hidden><h2>Сохранённые листы</h2><div id="tripSaved"></div></article>
-</section>
-<section id="acts" hidden><article class="card"><div class="section-title"><h2>Личное пользование автомобилем</h2></div>
-<div class="fields"><label>Номер акта<input id="actNumber" maxlength="30"></label><label>С даты<input id="actStart" type="date"></label><label>По дату включительно<input id="actEnd" type="date"></label><label>Личный пробег, км<input id="actKm" type="number" min="0" step=".1" placeholder="Если известен"></label></div>
-<p class="sub spaced">Километры учитываются в следующем выезде. Остаток служебного топлива переносится из предыдущего листа.</p>
-<details><summary>Стороны акта и подписи</summary><div class="fields" id="actParties"></div></details>
-<div class="actionbar spaced"><button id="actDownload" class="primary">Сохранить и скачать акт Word</button><button id="actNew" class="link">Новый акт</button></div></article><article class="card"><h2>Акты автомобиля</h2><div id="actList"></div></article></section>
-<section id="review" hidden>
-<article class="card"><div class="section-title"><h2>Параметры сверки</h2><span id="normLabel" class="sub"></span></div>
-<div class="fields">
-<label>С даты<input type="date" id="start"></label><label>По дату<input type="date" id="end"></label>
-<label>Норма, л/100 км<input type="number" id="norm" placeholder="Укажите норму" step=".01" min=".01" max="300"></label>
-</div>
-<details><summary>Остатки топлива в баке</summary><div class="fields"><label>В начале периода, л<input type="number" id="opening" min="0" step=".01"></label><label>В конце периода, л<input type="number" id="closing" min="0" step=".01"></label></div><p class="sub">При пустом поле используется показание из листа на граничную дату, если оно есть.</p></details>
-</article>
-<article class="card"><div class="section-title"><h2>Результат сверки</h2><button id="excel" class="primary" disabled>Скачать Excel</button></div>
-<div id="report" aria-live="polite">Загрузите чеки и выберите период.</div></article>
-</section>
-<section id="journal" hidden><article class="card"><div class="section-title"><div><h2>Журнал поездок</h2><p class="sub" id="source"></p></div><label class="secondary action">Загрузить другой XLS<input id="import" type="file" accept=".xls"></label></div><div id="days"></div></article><article class="card"><h2>Привычные маршруты</h2><p class="sub">Сочетания участков, записанные в журнале за один день.</p><div id="patterns"></div></article></section>
+<header><div class="top">
+  <div class="brand"><span class="mark" aria-hidden="true">А</span> АКРУС</div>
+  <nav class="section-nav" aria-label="Навигация">
+    <details class="section-switch" id="sectionMenu"><summary>Меню</summary>
+      <div class="menu-items">
+        <button id="tabTrip" class="tab active" aria-pressed="true">Путевой лист</button>
+        <button id="tabJournal" class="tab" aria-pressed="false">Журнал и маршруты</button>
+        <button id="tabReview" class="tab" aria-pressed="false">Сверка топлива</button>
+        <button id="tabActs" class="tab" aria-pressed="false">Акты личного пользования</button>
+        <hr>
+        <button id="new" class="link">Новый черновик</button>
+        <button id="manual" class="link">Ввести чек вручную</button>
+        <button id="demo" class="link" disabled>Открыть пример</button>
+        <button id="exitDemo" class="link" hidden>Вернуться к своим данным</button>
+        <button id="install" class="link" hidden>Установить приложение</button>
+      </div>
+    </details>
+  </nav>
+</div></header>
+<main class="app-shell">
+  <div class="heading workspace-heading"><div>
+    <h1 id="pageTitle" tabindex="-1">Путевой лист</h1>
+    <p id="introCopy">Загрузите чек за топливо, выберите маршрут и скачайте готовый лист.</p>
+    <p id="vehicle" class="record-hint" hidden></p>
+  </div></div>
+  <div id="status" role="status" aria-live="polite"></div>
+  <article class="card workflow" id="receiptPanel">
+    <div class="section-title"><h2>Чек на топливо</h2></div>
+    <label class="drop" id="drop">
+      <span class="up" aria-hidden="true">↑</span>
+      <span><strong id="uploadLabel">Загрузить чек</strong><small>Фото или PDF · до 25 МБ</small></span>
+      <input id="files" type="file" accept=".pdf,.jpg,.jpeg,.png" multiple>
+    </label>
+    <div id="startActions" class="entry-actions">
+      <button class="secondary start-primary" id="tryDemo" disabled>Попробовать на примере</button>
+      <button class="link" id="withoutReceipt" disabled>Поездка без чека</button>
+    </div>
+    <div id="demoGuide" class="entry-actions" hidden>
+      <button id="demoReceipt" class="secondary">Загрузить учебный чек</button>
+      <details class="sample-files" id="sampleLinks"><summary>Файлы примера</summary>
+        <a href="./demo/next/receipt.pdf" download="Учебный чек.pdf">Чек в PDF</a> ·
+        <a href="./demo/next-receipt.png" download="Учебный чек.png">Фото чека</a>
+      </details>
+    </div>
+    <div id="receiptInfo" hidden>
+      <p class="receipt-summary" id="receiptSummary"></p>
+      <details class="context-details" id="receiptEdit"><summary>Проверить или исправить чек</summary>
+        <p id="receiptScope" class="sub spaced" hidden></p><div id="receipts"></div>
+      </details>
+    </div>
+  </article>
+  <section id="trip">
+    <article id="journeyCard" class="card workflow" hidden>
+      <div class="section-title"><h2>Маршрут поездки</h2><label>Дата поездки<input type="date" id="tripDate"></label></div>
+      <div id="journalPrompt" class="setup-line" hidden><span>Загрузите журнал автомобиля, чтобы увидеть знакомые маршруты.</span> <button class="link" id="attachJournal">Загрузить журнал XLS</button></div>
+      <div id="routeOffers" hidden></div>
+      <p id="routeSummary"></p>
+      <details id="routeEditor" class="context-details">
+        <summary id="routeEditorTitle">Выбрать или ввести маршрут</summary>
+        <div class="route-picker">
+          <select id="routeChoice" aria-label="Маршрут из журнала"></select>
+          <button id="routeAdd" class="secondary">Добавить в лист</button><button id="routeManual" class="link">Свой участок</button>
+        </div>
+        <div id="routeRows"></div>
+      </details>
+      <details class="context-details" id="vehicleInputs"><summary>Показания и норма расхода</summary>
+        <div class="fields">
+          <label>Топливо при выезде, л<input type="number" min="0" step=".01" id="tripOpening"><small id="openingSource"></small></label>
+          <label>Одометр при выезде, км<input type="number" min="0" step=".1" id="tripOdo"><small id="odoSource"></small></label>
+          <label>Личный пробег после прошлого листа, км<input type="number" min="0" step=".1" id="tripPersonal" placeholder="Если был"></label>
+        </div>
+        <p id="rateSource" class="sub spaced"></p>
+        <details id="seasonInputs"><summary>Сезонные нормы автомобиля</summary>
+          <div class="fields"><label>С 1 апреля, л/100 км<input type="number" id="tripSummer" min=".01" step=".01"></label><label>С 1 ноября, л/100 км<input type="number" id="tripWinter" min=".01" step=".01"></label></div>
+          <p class="sub">Действующую норму подскажет бухгалтерия.</p>
+          <button class="link" id="useNewRate" hidden>Пересчитать по текущей норме</button>
+        </details>
+      </details>
+      <details class="context-details"><summary>Номер листа и вид топлива</summary>
+        <div class="fields"><label>Номер листа<input id="tripNumber" maxlength="40"></label><label>Вид топлива<input id="tripFuel" maxlength="40" placeholder="Например, АИ-95"></label></div>
+        <p id="tripRecord" class="sub spaced"></p>
+      </details>
+    </article>
+    <article id="resultCard" class="card workflow" hidden>
+      <div class="section-title"><h2>Итог поездки</h2></div>
+      <div id="tripReport" aria-live="polite"></div>
+      <div class="result-actions"><button id="tripExcel" class="primary" disabled>Скачать путевой лист в Excel</button></div>
+    </article>
+    <details class="card context-details" id="savedPanel" hidden><summary>Сохранённые листы</summary><div id="tripSaved"></div></details>
+  </section>
+  <section id="acts" hidden>
+    <article class="card"><div class="section-title"><h2>Период личного пользования</h2></div>
+      <div class="fields"><label>Номер акта<input id="actNumber" maxlength="30"></label><label>С даты<input id="actStart" type="date"></label><label>По дату включительно<input id="actEnd" type="date"></label><label>Личный пробег, км<input id="actKm" type="number" min="0" step=".1" placeholder="Если известен"></label></div>
+      <details class="context-details"><summary>Стороны акта и подписи</summary><div class="fields" id="actParties"></div></details>
+      <div class="result-actions"><button id="actDownload" class="primary">Скачать акт в Word</button><button id="actNew" class="link">Новый акт</button></div>
+    </article>
+    <details class="card context-details"><summary>Акты автомобиля</summary><div id="actList"></div></details>
+  </section>
+  <section id="review" hidden>
+    <article class="card"><div class="section-title"><h2>Период сверки</h2><span id="normLabel" class="sub"></span></div>
+      <div class="fields"><label>С даты<input type="date" id="start"></label><label>По дату<input type="date" id="end"></label><label>Норма, л/100 км<input type="number" id="norm" placeholder="Укажите норму" step=".01" min=".01" max="300"></label></div>
+      <details class="context-details"><summary>Остатки топлива в баке</summary>
+        <div class="fields"><label>В начале периода, л<input type="number" id="opening" min="0" step=".01"></label><label>В конце периода, л<input type="number" id="closing" min="0" step=".01"></label></div>
+        <p class="sub">Пустые поля заполняются по журналу, если есть запись на эту дату.</p>
+      </details>
+    </article>
+    <article class="card"><div class="section-title"><h2>Результат сверки</h2></div>
+      <div id="report" aria-live="polite"></div><div class="result-actions"><button id="excel" class="primary" disabled>Скачать Excel за период</button></div>
+    </article>
+  </section>
+  <section id="journal" hidden>
+    <article class="card"><div class="section-title"><div><h2>Поездки</h2><p class="sub" id="source"></p></div><label class="secondary action">Загрузить журнал XLS<input id="import" type="file" accept=".xls"></label></div><div id="days"></div></article>
+    <article class="card"><h2>Привычные маршруты</h2><div id="patterns"></div></article>
+  </section>
+  <footer class="privacy-note">Чеки обрабатываются на этом устройстве. Черновики сохраняются в этом браузере.</footer>
 </main></body></html>
